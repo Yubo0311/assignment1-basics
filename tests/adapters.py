@@ -17,6 +17,7 @@ from cs336_basics import tokenizer
 from cs336_basics import transformer
 from cs336_basics.transformer_lm import Transformer_LM
 from cs336_basics.loss import cross_entropy
+from cs336_basics import optim
 
 
 def run_linear(
@@ -506,7 +507,7 @@ def get_adamw_cls() -> Any:
     """
     Returns a torch.optim.Optimizer that implements AdamW.
     """
-    raise NotImplementedError
+    return optim.AdamW
 
 
 def run_get_lr_cosine_schedule(
@@ -534,7 +535,7 @@ def run_get_lr_cosine_schedule(
     Returns:
         Learning rate at the given iteration under the specified schedule.
     """
-    raise NotImplementedError
+    return optim.get_lr_cosine_schedule(it,max_learning_rate, min_learning_rate, warmup_iters, cosine_cycle_iters)
 
 
 def run_save_checkpoint(
