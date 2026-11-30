@@ -15,10 +15,11 @@ from torch.nn import SiLU
 
 from cs336_basics import tokenizer
 from cs336_basics import transformer
-from cs336_basics.transformer_lm import Transformer_LM
+from cs336_basics.transformer.transformer_lm import Transformer_LM
 from cs336_basics.loss import cross_entropy
 from cs336_basics import optim
-
+from cs336_basics import data_loader
+from cs336_basics import checkpointing
 
 def run_linear(
     d_in: int,
@@ -414,7 +415,7 @@ def run_rmsnorm(
         RMSNorm of the `in_features`.
     """
     rms_norm = transformer.RMSNorm(d_model, eps)
-    rms_norm.load_state_dict({"weights":weights})
+    rms_norm.load_state_dict({"weight":weights})
     return rms_norm.forward(in_features)
 
 
@@ -454,7 +455,7 @@ def run_get_batch(
         is the sampled input sequences, and the second tuple item is the corresponding
         language modeling labels.
     """
-    raise NotImplementedError
+    return data_loader.get_batch(dataset, batch_size, context_length, device)
 
 
 def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, " ..."]:
@@ -500,7 +501,7 @@ def run_gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm:
 
     The gradients of the parameters (parameter.grad) should be modified in-place.
     """
-    raise NotImplementedError
+    return optim.gradient_clipping(parameters, max_l2_norm)
 
 
 def get_adamw_cls() -> Any:
@@ -554,7 +555,7 @@ def run_save_checkpoint(
             we've completed.
         out (str | os.PathLike | BinaryIO | IO[bytes]): Path or file-like object to serialize the model, optimizer, and iteration to.
     """
-    raise NotImplementedError
+    return checkpointing.save_checkpoint(model, optimizer, iteration, out) 
 
 
 def run_load_checkpoint(
@@ -575,7 +576,7 @@ def run_load_checkpoint(
     Returns:
         int: the previously-serialized number of iterations.
     """
-    raise NotImplementedError
+    return checkpointing.load_checkpoint(src, model, optimizer)
 
 
 def get_tokenizer(
