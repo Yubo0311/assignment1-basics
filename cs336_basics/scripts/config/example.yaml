@@ -1,0 +1,25 @@
+vocab_size: 10000
+context_length: 256
+d_model: 512
+num_layers: 4
+num_heads: 16
+d_ff: 1344
+rope_theta: 10000
+beta1:fl
+beta2:fl
+eps:fl
+weight_decay:fl
+max_learning_rate: fl
+min_learning_rate: fl
+warmup_iters: 
+cosine_cycle_iters: 
+training_set_path: 
+batch_size: 32
+max_l2_norm:fl
+out_path: 
+random_seed:Optional[int] = N
+max_steps: 5000
+checkpoint_interval: 1000
+print_loss_interval: 50
+device: mps
+dtype: fp16

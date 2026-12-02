@@ -1,4 +1,6 @@
 from torch import Tensor, nn
+import torch
+from typing import Optional
 from jaxtyping import Float, Int
 from ..tokenizer import train_bpe, Tokenizer
 from . import Embedding, Transformer_block, Linear, softmax, RMSNorm
@@ -12,12 +14,15 @@ class Transformer_LM(nn.Module):
             num_heads: int,
             d_ff: int,
             rope_theta: float,
+            device:Optional[torch.device]=None,
+            dtype:Optional[torch.dtype]=None,
     ):
         super().__init__()
-        self.token_embeddings = Embedding(vocab_size, d_model)
-        self.layers = nn.ModuleList([Transformer_block(d_model, num_heads, d_ff, context_length, rope_theta) for i in range(num_layers)])
-        self.lm_head = Linear(d_model, vocab_size)
-        self.ln_final = RMSNorm(d_model)
+        self.context_length = context_length
+        self.token_embeddings = Embedding(vocab_size, d_model, device, dtype)
+        self.layers = nn.ModuleList([Transformer_block(d_model, num_heads, d_ff, context_length, rope_theta, device, dtype) for i in range(num_layers)])
+        self.lm_head = Linear(d_model, vocab_size, device, dtype)
+        self.ln_final = RMSNorm(d_model, device=device, dtype=dtype)
 
 
     def forward(self, x:Int[Tensor, " batch_size sequence_length"])->Float[Tensor, " batch_size sequence_length vocab_size"]:

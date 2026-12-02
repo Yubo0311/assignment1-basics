@@ -8,7 +8,7 @@ class RMSNorm(nn.Module):
             self,
             d_model:int,
             eps:float = 1e-5,
-            device:Optional[torch.dtype] = None,
+            device:Optional[torch.device] = None,
             dtype:Optional[torch.dtype] = None
     ):
         """Root Mean Square Normalization
