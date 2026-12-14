@@ -1,4 +1,4 @@
-from logging import Logger
+from logging import Logger, getLogger
 import os
 from pathlib import Path
 from typing import BinaryIO, Optional
@@ -7,8 +7,9 @@ from .chunking import find_chunk_boundaries
 import multiprocessing as mp
 from collections import Counter
 
+logger = getLogger(__name__)
 def pretokenize_single_chunk(
-    file_path: Path, start: int, end: int, pattern: re.Pattern[str], special_tokens: list[bytes], logger: Optional[Logger]
+    file_path: Path, start: int, end: int, pattern: re.Pattern[str], special_tokens: list[bytes]
 ) -> dict[tuple[bytes, ...], int]:
     """pretokenize a chunk of an input file
 
@@ -17,13 +18,11 @@ def pretokenize_single_chunk(
         start (int): starting index
         end (int): end index (not included)
         pattern (re.Pattern): pattern for pretokenization
-        logger (Optional[Logger]): (optional) logger for debug
 
     Returns:
         dict[tuple[bytes, ...], int]: frequencies of the pretokenized segments
     """
-    if logger:
-        logger.debug(f"pretokenize_single_chunk( file: {file_path}, start: {start}, end: {end})")
+    logger.debug(f"pretokenize_single_chunk( file: {file_path}, start: {start}, end: {end})")
 
     with open(file_path, "rb") as file:
         # get file size
@@ -49,7 +48,7 @@ def pretokenize_single_chunk(
     return freq
 
 def parallelized_pretokenize(
-        file_path: Path, pattern: re.Pattern[str], special_tokens: list[bytes], logger:Optional[Logger]
+        file_path: Path, pattern: re.Pattern[str], special_tokens: list[bytes]
 )-> dict[tuple[bytes, ...], int]:
     """parellelized pretokenization process
 
@@ -57,7 +56,6 @@ def parallelized_pretokenize(
         file_path (Path): data path
         pattern (re.Pattern[str]): regex pattern for pretokenization
         special_tokens (list[bytes]): special token list
-        logger (Optional[Logger]): logger
 
     Returns:
         dict[bytes, int]: frequency of pre-tokenized strings
@@ -68,9 +66,8 @@ def parallelized_pretokenize(
         tasks = []
         pre_tokenized_text = {}
         for start, end in zip(boundaries[:-1], boundaries[1:]):
-            tasks.append((file_path, start, end, pattern, special_tokens, logger))
-        if logger:
-            logger.info(f"tasks chunking completed")
+            tasks.append((file_path, start, end, pattern, special_tokens))
+        logger.info(f"tasks chunking completed")
         with mp.Pool(processes=int(os.getenv("NUM_WORKERS", 4))) as pool:
             results = pool.starmap(pretokenize_single_chunk, tasks)
             result = Counter()

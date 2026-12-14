@@ -5,13 +5,13 @@ from typing import Optional
 import tqdm
 from .tokenizer import Tokenizer
 
-def update_freq(freq:dict[tuple[bytes, ...], int], pair: tuple[bytes, bytes], candidate_keys:set[tuple[bytes, ...]], logger: Optional[logging.Logger]) -> dict[tuple[bytes, ...], int]:
+logger = logging.getLogger(__name__)
+def update_freq(freq:dict[tuple[bytes, ...], int], pair: tuple[bytes, bytes], candidate_keys:set[tuple[bytes, ...]]) -> dict[tuple[bytes, ...], int]:
     """update frequency table, merging the input pair
 
     Args:
         freq (dict[tuple[bytes, ...], int]): previous freq table
         pair (tuple[bytes, bytes]): bytes to be merged
-        logger (Optional[logging.Logger]): logger
 
     Returns:
         dict[tuple[bytes, ...], int]: updated freq table
@@ -46,31 +46,29 @@ def update_freq(freq:dict[tuple[bytes, ...], int], pair: tuple[bytes, bytes], ca
         freq.pop(key)
             
 
-    if logger is not None:
-        logger.debug("Merging pair: %r -> %r", pair, pair_bytes)
+    logger.debug("Merging pair: %r -> %r", pair, pair_bytes)
 
-        for key, value in freq.items():
-            if key not in new_freq:
-                logger.debug("REMOVE: %r : %d", key, value)
+    for key, value in freq.items():
+        if key not in new_freq:
+            logger.debug("REMOVE: %r : %d", key, value)
 
-        for key, value in new_freq.items():
-            if key not in freq:
-                logger.debug("ADD:    %r : %d", key, value)
-            elif freq[key] != value:
-                logger.debug(
-                    "UPDATE: %r : %d -> %d",
-                    key, freq[key], value
-                )
+    for key, value in new_freq.items():
+        if key not in freq:
+            logger.debug("ADD:    %r : %d", key, value)
+        elif freq[key] != value:
+            logger.debug(
+                "UPDATE: %r : %d -> %d",
+                key, freq[key], value
+            )
 
     
-def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...], int],  logger:Optional[logging.Logger]) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
+def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...], int]) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
     """bpe tokenizer
 
     Args:
         vocab_size (int): the desired vocabulary size
         special_tokens (list[bytes]): special tokens
         freq (dict[tuple[bytes, ...], int]): frequencies of segments from pre-tokenization
-        logger (Optional[logging.Logger]): logger
 
     Returns:
         tuple[dict[int, bytes], list[tuple[bytes, bytes]]]: the id-to-token map and merges sequence
@@ -84,8 +82,7 @@ def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...]
     for i, special_token in enumerate(special_tokens):
         vocab[256+i] = special_token
         vocab_to_id[special_token] = 256+i
-    if logger:
-        logger.debug(f"vocabulary initialized! Size: {len(vocab)}")
+    logger.debug(f"vocabulary initialized! Size: {len(vocab)}")
 
     merges = []
 
@@ -113,7 +110,7 @@ def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...]
         vocab_to_id[pair_bytes] = id
 
         
-        update_freq(freq, max_pair, pair_to_segment[max_pair], logger)
+        update_freq(freq, max_pair, pair_to_segment[max_pair])
     
     return (vocab, merges)
 

@@ -630,4 +630,4 @@ def run_train_bpe(
                 Merges are ordered by order of creation.
     """
      
-    return tokenizer.train_bpe(Path(input_path), vocab_size, [special_token.encode() for special_token in special_tokens], None)
+    return tokenizer.train_bpe(Path(input_path), vocab_size, [special_token.encode() for special_token in special_tokens])

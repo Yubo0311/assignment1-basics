@@ -1,5 +1,9 @@
+
+from math import inf
+
 import regex as re
 from typing import Iterator, Iterable
+import heapq
 class Tokenizer:
     def __init__(
             self,
@@ -8,6 +12,7 @@ class Tokenizer:
             special_tokens: list[str] | None = None,):
         self.vocab = vocab
         self.merges = merges
+        self.merge_to_rank = {merge:i for i, merge in enumerate(merges)}
         self.special_tokens = special_tokens
         self.vocab_to_id = {value:key for key, value in vocab.items()}
         self.PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
@@ -35,12 +40,24 @@ class Tokenizer:
         """
         s_bytes = s.encode("utf-8")
         s_bytes_list = [s_bytes[i:i+1] for i in range(len(s_bytes))]
-        for merge in self.merges:
-            i = 0
-            while i < len(s_bytes_list)-1:
-                if merge==(s_bytes_list[i], s_bytes_list[i+1],):
-                    self.merge_bytes(s_bytes_list, i)
-                i+=1
+        completed = False
+        while True:
+            completed = True
+            minrank = inf
+            candidate_i = 0
+            for i in range(len(s_bytes_list)-1):
+                pair_bytes = (s_bytes_list[i], s_bytes_list[i+1],)
+                rank = self.merge_to_rank.get(pair_bytes)
+                if rank is not None:
+                    completed = False
+                    if rank < minrank:
+                        minrank = rank
+                        candidate_i = i
+            if completed:
+                break
+            self.merge_bytes(s_bytes_list, candidate_i)
+
+        
         s_id_list = [self.vocab_to_id[i] for i in s_bytes_list]
         return s_id_list
 

@@ -13,6 +13,8 @@ from ... import optim, transformer, data_loader, loss, checkpointing
 
 from . import config    
 
+def load_dataset(config.)
+
 def train(
            vocab_size: int,
             context_length: int,

@@ -2,7 +2,9 @@ from dataclasses import dataclass, field
 @dataclass
 class PreprocessConfig:
     text_path:str
+    vocab_size:int
     
+
 
 @dataclass
 class RandomSeedConfig:

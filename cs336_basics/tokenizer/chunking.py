@@ -1,12 +1,12 @@
-from logging import Logger
+from logging import Logger, getLogger
 import os
 from typing import BinaryIO, Optional
 
+logger = getLogger(__name__)
 def find_chunk_boundaries(
     file: BinaryIO,
     desired_num_chunks: int = 4,
     split_special_token: bytes = b"<|endoftext|>",
-    logger: Optional[Logger] = None
 ) -> list[int]:
     """
     Chunk the file into parts that can be counted independently.
@@ -20,10 +20,9 @@ def find_chunk_boundaries(
     file.seek(0)
 
     chunk_size = file_size // desired_num_chunks
-    if logger:
-        logger.debug(f"file_size = {file_size}")
-        logger.debug(f"chunk_size = {chunk_size}")
-        logger.debug(f"special_token = {split_special_token.decode("utf-8")}")
+    logger.debug(f"file_size = {file_size}")
+    logger.debug(f"chunk_size = {chunk_size}")
+    logger.debug(f"special_token = {split_special_token.decode("utf-8")}")
 
     # Initial guesses for chunk boundary locations, uniformly spaced
     # Chunks start on previous index, don't include last index

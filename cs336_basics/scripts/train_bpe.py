@@ -3,16 +3,6 @@ import argparse
 from pathlib import Path
 import logging
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    datefmt="%H:%M:%S",
-    handlers=[
-        logging.FileHandler("bpe.log", mode="w", encoding="utf-8"),
-        logging.StreamHandler(),
-    ],
-    force=True,
-)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="BPE tokenizer parameters parser")
@@ -21,5 +11,5 @@ if __name__ == "__main__":
     parser.add_argument("-l", "--logging", action='store_true', help='Enable DEBUG output')
     args = parser.parse_args()
     logger = logging.getLogger(__name__)
-    print(train_bpe(Path(args.filename), args.count, logger = None))
+    print(train_bpe(Path(args.filename), args.count ))
 
