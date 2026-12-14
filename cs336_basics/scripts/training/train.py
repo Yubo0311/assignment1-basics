@@ -10,6 +10,9 @@ import logging
 from tqdm import trange
 from ...typing import DtypeString, DeviceString
 from ... import optim, transformer, data_loader, loss, checkpointing
+
+from . import config    
+
 def train(
            vocab_size: int,
             context_length: int,
