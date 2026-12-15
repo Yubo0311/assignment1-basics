@@ -1,0 +1,51 @@
+[train_tokenizer]
+file_path = "data/small_piece.txt"
+vocab_size = 300
+save_model_path = "output/tokenizer/dry"
+
+[preprocess]
+tokenizer_path = "output/tokenizer/dry"
+vocab_size = 300
+dataset_path = "data/small_piece.txt"
+save_data_path = "output/dataset/dry.npy"
+
+[train]
+batch_size = 2
+max_iters = 10
+out_path = "output/checkpoint/dry.pt"
+checkpoint_interval = 5
+print_loss_interval = 2
+device = "cpu"
+dtype = "fp32"
+
+[train.model]
+vocab_size = 300
+context_length = 16
+d_model = 32
+d_ff = 48
+num_layers = 2
+num_heads = 2
+rope_theta = 10000
+
+[train.optimizer]
+beta1 = 0.9
+beta2 = 0.95
+eps = 1e-8
+weight_decay = 0.1
+
+[train.scheduler]
+max_learning_rate = 1e-3
+min_learning_rate = 1e-4
+warmup_iters = 2
+cosine_cycle_iters = 10
+
+[train.grad_clip]
+max_l2_norm = 1.0
+eps = 1e-6
+
+[train.seed]
+random_seed = 42
+
+[train.dataset]
+training_set_path = "output/dataset/dry.npy"
+validation_set_path = ""
