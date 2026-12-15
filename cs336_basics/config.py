@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 @dataclass
 class PreprocessConfig:
-    text_path:str
+    file_path:str
     vocab_size:int
     
 
@@ -30,10 +30,10 @@ class OptimizerConfig:
 
 @dataclass
 class LRSchedulerConfig:
-    max_learning_rate = 3e-4
-    min_learning_rate = 3e-5
-    warmup_iters = 100
-    cosine_cycle_iters = 10000
+    max_learning_rate:float = 3e-4
+    min_learning_rate:float = 3e-5
+    warmup_iters:int = 100
+    cosine_cycle_iters:int = 10000
 
 @dataclass
 class GradientClippingConfig:

@@ -3,7 +3,8 @@ import torch
 from typing import Optional
 from jaxtyping import Float, Int
 from ..tokenizer import train_bpe, Tokenizer
-from . import Embedding, Transformer_block, Linear, softmax, RMSNorm
+from ..func import softmax
+from . import Embedding, Transformer_block, Linear, RMSNorm
 class Transformer_LM(nn.Module):
     def __init__(
             self,

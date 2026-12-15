@@ -4,7 +4,7 @@ import torch
 import einx
 from torch import Tensor, nn
 from jaxtyping import Float, Bool
-from .softmax import softmax
+from cs336_basics.func.softmax import softmax
 from .linear import Linear
 from .rope import RoPE
 def scaled_dot_attention(

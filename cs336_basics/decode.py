@@ -1,10 +1,11 @@
 import torch
 import cs336_basics
 import einx
-from ...typing import DeviceString
+from cs336_basics.typing import DeviceString
 from typing import Optional
-from ...transformer import softmax, Transformer_LM
-from ...tokenizer import Tokenizer
+from cs336_basics.transformer import Transformer_LM
+from .func import softmax
+from cs336_basics.tokenizer import Tokenizer
 @torch.no_grad()
 def decode(
         prompt:str,

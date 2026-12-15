@@ -1,7 +1,7 @@
 import torch, einx
 from jaxtyping import Float, Int
 from torch import Tensor
-from ..transformer import softmax
+from ..func import softmax
 def cross_entropy(
         inputs: Float[Tensor, "... vocab_size"],
         targets: Int[Tensor, "..."]

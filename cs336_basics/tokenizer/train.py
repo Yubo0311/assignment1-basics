@@ -9,15 +9,12 @@ import regex as re
 from .pretokenization import pretokenize_single_chunk, parallelized_pretokenize
 from pathlib import Path
 from .bpe import bpe
+from .constants import SPECIAL_TOKENS, PAT
 import argparse
 
 
 
-# pre-tokenization pattern definition
-PAT = re.compile(r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+""")
 
-# special tokens definition
-SPECIAL_TOKENS = [b"<|endoftext|>"]
 
 logger = logging.getLogger(__name__)
 

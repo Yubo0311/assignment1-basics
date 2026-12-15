@@ -20,6 +20,7 @@ from cs336_basics.loss import cross_entropy
 from cs336_basics import optim
 from cs336_basics import data_loader
 from cs336_basics import checkpointing
+from cs336_basics.func import softmax
 
 def run_linear(
     d_in: int,
@@ -471,7 +472,7 @@ def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, "
         Float[Tensor, "..."]: Tensor of with the same shape as `in_features` with the output of
         softmax normalizing the specified `dim`.
     """
-    return transformer.softmax(in_features, dim)
+    return softmax(in_features, dim)
 
 
 def run_cross_entropy(

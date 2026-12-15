@@ -9,11 +9,11 @@ class Tokenizer:
             self,
             vocab: dict[int, bytes],
             merges: list[tuple[bytes, bytes]],
-            special_tokens: list[str] | None = None,):
+            special_tokens: list[str],):
         self.vocab = vocab
         self.merges = merges
         self.merge_to_rank = {merge:i for i, merge in enumerate(merges)}
-        self.special_tokens = special_tokens
+        self.special_tokens_bytes = [] if special_tokens is None else special_tokens
         self.vocab_to_id = {value:key for key, value in vocab.items()}
         self.PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
 
@@ -72,10 +72,10 @@ class Tokenizer:
         Returns:
             list[int]: result, a list of vocabulary ids
         """
-        if self.special_tokens:
+        if self.special_tokens_bytes:
             # We sort the special token list so that the longer ones are before shorter ones
             # in case that there are one special token containing another
-            special_token_pattern =re.compile( "("+"|".join(sorted([re.escape(special_token) for special_token in self.special_tokens], key = lambda x: -len(x)))+")")
+            special_token_pattern =re.compile( "("+"|".join(sorted([re.escape(special_token) for special_token in self.special_tokens_bytes], key = lambda x: -len(x)))+")")
         else:
             return self.encode_partial(s)
         result = []

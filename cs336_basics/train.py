@@ -8,10 +8,9 @@ from functools import partial
 import torch
 import logging
 from tqdm import trange
-from ...typing import DtypeString, DeviceString
-from ... import optim, transformer, data_loader, loss, checkpointing
+from cs336_basics.typing import DtypeString, DeviceString
+from cs336_basics import optim, transformer, data_loader, loss, checkpointing, config
 
-from . import config    
 
 def load_dataset(config.)
 
