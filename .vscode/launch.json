@@ -1,0 +1,89 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Debugger: Debug train tokenizer",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/cs336_basics/scripts/train_bpe.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "args": ["tests/fixtures/corpus.en", "-c" ,"280"]
+        },
+        {
+            "name": "Python Debugger: Debug train tokenizer (small piece)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/cs336_basics/scripts/train_bpe.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "args": ["data/small_piece.txt", "-c" ,"280"]
+        },
+        {
+        "name": "Debug pytest (uv)",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "${workspaceFolder}/.venv/bin/python",
+        "module": "pytest",
+        "args": [
+            "${file}",
+            "-v",
+            "-s",
+            "-x"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal",
+        "justMyCode": false
+        },
+        {
+        "name": "Debug pytest (uv) scaled dot attenttion",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "${workspaceFolder}/.venv/bin/python",
+        "module": "pytest",
+        "args": [
+            "-k",
+            "test_scaled_dot",
+            "-v",
+            "-s",
+            "-x"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal",
+        "justMyCode": false
+        },
+        {
+        "name": "Debug pytest (uv) multi head self attention",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "${workspaceFolder}/.venv/bin/python",
+        "module": "pytest",
+        "args": [
+            "-k",
+            "test_multihead_self_attention ",
+            "-v",
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal",
+        "justMyCode": false
+        },
+                {
+        "name": "Debug pytest (uv) Transformer LM",
+        "type": "debugpy",
+        "request": "launch",
+        "python": "${workspaceFolder}/.venv/bin/python",
+        "module": "pytest",
+        "args": [
+            "-k",
+            "test_transformer_lm",
+            "-v",
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal",
+        "justMyCode": false
+        }
+    ]
+}

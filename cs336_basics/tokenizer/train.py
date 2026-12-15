@@ -18,7 +18,7 @@ import argparse
 
 logger = logging.getLogger(__name__)
 
-def train_bpe(file_path: Path, vocab_size: int, special_tokens : list[bytes] = SPECIAL_TOKENS) ->tuple[dict[int, bytes], list[tuple[bytes, bytes]]] :
+def train_bpe(file_path: str | Path, vocab_size: int, special_tokens : list[bytes] = SPECIAL_TOKENS) ->tuple[dict[int, bytes], list[tuple[bytes, bytes]]] :
     """train a bpe tokenizer
     Args: 
         input_path: Path to the training corpus

@@ -1,58 +1,118 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
+from pathlib import Path
+from typing import Any, Type, TypeVar
+
+import tomllib
+
+
+@dataclass
+class TrainTokenizerConfig:
+    file_path: str = ""
+    vocab_size: int = 10000
+    save_model_path: str = "output/tokenizer/v1"
+
+
 @dataclass
 class PreprocessConfig:
-    file_path:str
-    vocab_size:int
-    
+    tokenizer_path: str = "output/tokenizer/v1"
+    vocab_size: int = 10000
+    dataset_path: str = ""
+    save_data_path: str = "output/dataset/v1"
 
 
 @dataclass
 class RandomSeedConfig:
-    random_seed:int = 0
+    random_seed: int = 0
 
 
 @dataclass
 class TransformerLMConfig:
-    vocab_size:int = 10000
-    context_length:int = 256
-    d_model:int = 512
-    d_ff:int = 1344
-    rope_theta:int = 10000
-    num_layers:int = 4
-    num_heads:int = 16
+    vocab_size: int = 10000
+    context_length: int = 256
+    d_model: int = 512
+    d_ff: int = 1344
+    rope_theta: int = 10000
+    num_layers: int = 4
+    num_heads: int = 16
+
 
 @dataclass
 class OptimizerConfig:
-    beta1:float = 0.9
-    beta2:float = 0.95
-    eps:float = 1e-8
-    weight_decay:float = 0.1
+    beta1: float = 0.9
+    beta2: float = 0.95
+    eps: float = 1e-8
+    weight_decay: float = 0.1
+
 
 @dataclass
 class LRSchedulerConfig:
-    max_learning_rate:float = 3e-4
-    min_learning_rate:float = 3e-5
-    warmup_iters:int = 100
-    cosine_cycle_iters:int = 10000
+    max_learning_rate: float = 3e-4
+    min_learning_rate: float = 3e-5
+    warmup_iters: int = 100
+    cosine_cycle_iters: int = 10000
+
 
 @dataclass
 class GradientClippingConfig:
     max_l2_norm: float = 1.0
     eps: float = 1e-6
 
-@dataclass 
+
+@dataclass
 class DatasetConfig:
-    training_set_path:str
-    validation_set_path:str = ""
-    
+    training_set_path: str = ""
+    validation_set_path: str = ""
 
 
 @dataclass
 class TrainConfig:
     batch_size: int = 128
     max_iters: int = 10000
+    out_path: str = "output/checkpoint"
+    checkpoint_interval: int = 1000
+    print_loss_interval: int = 50
+    device: str | None = None
+    dtype: str | None = None
     seed: RandomSeedConfig = field(default_factory=RandomSeedConfig)
     model: TransformerLMConfig = field(default_factory=TransformerLMConfig)
     optimizer: OptimizerConfig = field(default_factory=OptimizerConfig)
     scheduler: LRSchedulerConfig = field(default_factory=LRSchedulerConfig)
     grad_clip: GradientClippingConfig = field(default_factory=GradientClippingConfig)
+    dataset: DatasetConfig = field(default_factory=DatasetConfig)
+
+
+T = TypeVar("T")
+
+
+def _from_dict(cls: Type[T], data: dict[str, Any]) -> T:
+    """Recursively build a (possibly nested) dataclass instance from a dict.
+
+    Only keys that match a dataclass field are used; the rest are ignored, so a
+    config file may omit any field to keep its default value.
+    """
+    kwargs: dict[str, Any] = {}
+    for f in fields(cls):
+        if f.name not in data:
+            continue
+        value = data[f.name]
+        if is_dataclass(f.type) and isinstance(value, dict):
+            kwargs[f.name] = _from_dict(f.type, value)
+        else:
+            kwargs[f.name] = value
+    return cls(**kwargs)
+
+
+def load_config(path: str | Path, cls: Type[T], section: str | None = None) -> T:
+    """Load a TOML file into a dataclass.
+
+    Args:
+        path: Path to the ``.toml`` file.
+        cls: The dataclass to build.
+        section: Optional top-level table name to load (e.g. ``"train"``). If
+            ``None``, the whole file is treated as the dataclass's fields.
+    """
+    with open(path, "rb") as f:
+        data = tomllib.load(f)
+    if section is not None:
+        data = data[section]
+    return _from_dict(cls, data)
