@@ -10,6 +10,10 @@ class TrainTokenizerConfig:
     file_path: str = ""
     vocab_size: int = 10000
     save_model_path: str = "output/tokenizer/v1"
+    use_swanlab: bool = False
+    swanlab_project: str = "cs336_assignment1"
+    swanlab_experiment_name: str = ""
+    swanlab_mode: str = "cloud"
 
 
 @dataclass
@@ -18,6 +22,8 @@ class PreprocessConfig:
     vocab_size: int = 10000
     dataset_path: str = ""
     save_data_path: str = "output/dataset/v1"
+    validation_dataset_path: str = ""
+    validation_save_data_path: str = ""
 
 
 @dataclass

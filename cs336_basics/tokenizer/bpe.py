@@ -1,7 +1,7 @@
 from collections import Counter
 from queue import PriorityQueue
 import logging
-from typing import Optional
+from typing import Optional, Callable
 import tqdm
 from .tokenizer import Tokenizer
 
@@ -62,13 +62,14 @@ def update_freq(freq:dict[tuple[bytes, ...], int], pair: tuple[bytes, bytes], ca
             )
 
     
-def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...], int]) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
+def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...], int], progress_callback: Optional[Callable[[int, int], None]] = None) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
     """bpe tokenizer
 
     Args:
         vocab_size (int): the desired vocabulary size
         special_tokens (list[bytes]): special tokens
         freq (dict[tuple[bytes, ...], int]): frequencies of segments from pre-tokenization
+        progress_callback (Optional[Callable[[int, int], None]]): called every 100 merges with (merges_done, total_merges)
 
     Returns:
         tuple[dict[int, bytes], list[tuple[bytes, bytes]]]: the id-to-token map and merges sequence
@@ -85,6 +86,7 @@ def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...]
     logger.debug(f"vocabulary initialized! Size: {len(vocab)}")
 
     merges = []
+    total_merges = vocab_size - len(vocab)
 
 
     # start 
@@ -111,6 +113,9 @@ def bpe(vocab_size:int, special_tokens: list[bytes], freq:dict[tuple[bytes, ...]
 
         
         update_freq(freq, max_pair, pair_to_segment[max_pair])
+
+        if progress_callback is not None and len(merges) % 100 == 0:
+            progress_callback(len(merges), total_merges)
     
     return (vocab, merges)
 

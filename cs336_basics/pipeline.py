@@ -2,9 +2,12 @@
 
 import logging
 import pickle
+from array import array
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
+import swanlab
 
 from cs336_basics.config import PreprocessConfig, TrainTokenizerConfig, load_config
 from cs336_basics.tokenizer import SPECIAL_TOKENS, Tokenizer, train_bpe
@@ -34,7 +37,23 @@ def load_tokenizer(path: str | Path) -> Tokenizer:
 
 def train_tokenizer(config_path: str) -> None:
     cfg = load_config(config_path, TrainTokenizerConfig, section="train_tokenizer")
-    vocab, merges = train_bpe(cfg.file_path, cfg.vocab_size, special_tokens=SPECIAL_TOKENS)
+
+    progress_callback = None
+    if cfg.use_swanlab:
+        swanlab.init(
+            project=cfg.swanlab_project,
+            experiment_name=cfg.swanlab_experiment_name or None,
+            config=asdict(cfg),
+            mode=cfg.swanlab_mode,
+        )
+
+        def progress_callback(merges_done: int, total_merges: int) -> None:
+            logger.info("tokenizer merges: %d/%d", merges_done, total_merges)
+            swanlab.log({"tokenizer/merges": merges_done}, step=merges_done)
+
+    vocab, merges = train_bpe(
+        cfg.file_path, cfg.vocab_size, special_tokens=SPECIAL_TOKENS, progress_callback=progress_callback
+    )
     save_tokenizer(cfg.save_model_path, vocab, merges)
     logger.info(
         "saved tokenizer to %s (vocab=%d, merges=%d)",
@@ -42,20 +61,26 @@ def train_tokenizer(config_path: str) -> None:
         len(vocab),
         len(merges),
     )
+    if cfg.use_swanlab:
+        swanlab.finish()
+
+
+def _encode_and_save(tokenizer: Tokenizer, dataset_path: str, save_path: str | Path) -> None:
+    """Encode a text file line by line into a uint16 .npy array."""
+    save_path = Path(save_path)
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    token_ids = array("H")
+    with open(dataset_path, "r", encoding="utf-8") as f:
+        for line in f:
+            token_ids.extend(tokenizer.encode(line))
+    arr = np.frombuffer(token_ids, dtype=np.uint16)
+    np.save(save_path, arr)
+    logger.info("saved %d tokens to %s", len(arr), save_path)
 
 
 def preprocess(config_path: str) -> None:
     cfg = load_config(config_path, PreprocessConfig, section="preprocess")
     tokenizer = load_tokenizer(cfg.tokenizer_path)
-
-    out_path = Path(cfg.save_data_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    token_ids: list[int] = []
-    with open(cfg.dataset_path, "r", encoding="utf-8") as f:
-        for line in f:
-            token_ids.extend(tokenizer.encode(line))
-
-    arr = np.array(token_ids, dtype=np.uint16)
-    np.save(out_path, arr)
-    logger.info("saved %d tokens to %s", len(arr), out_path)
+    _encode_and_save(tokenizer, cfg.dataset_path, cfg.save_data_path)
+    if cfg.validation_dataset_path:
+        _encode_and_save(tokenizer, cfg.validation_dataset_path, cfg.validation_save_data_path)

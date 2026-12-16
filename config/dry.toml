@@ -20,7 +20,7 @@ eval_batches = 2
 use_swanlab = true
 swanlab_project = "cs336_assignment1"
 swanlab_experiment_name = "dry"
-swanlab_mode = "local"
+swanlab_mode = "cloud"
 device = "cpu"
 dtype = "fp32"
 

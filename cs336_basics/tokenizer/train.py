@@ -18,7 +18,7 @@ import argparse
 
 logger = logging.getLogger(__name__)
 
-def train_bpe(file_path: str | Path, vocab_size: int, special_tokens : list[bytes] = SPECIAL_TOKENS) ->tuple[dict[int, bytes], list[tuple[bytes, bytes]]] :
+def train_bpe(file_path: str | Path, vocab_size: int, special_tokens : list[bytes] = SPECIAL_TOKENS, progress_callback=None) ->tuple[dict[int, bytes], list[tuple[bytes, bytes]]] :
     """train a bpe tokenizer
     Args: 
         input_path: Path to the training corpus
@@ -35,7 +35,7 @@ def train_bpe(file_path: str | Path, vocab_size: int, special_tokens : list[byte
         with open(file_path, "rb") as f:
             logger.info(f"Successfully opened file: {file_path} !")
             pre_tokenized = parallelized_pretokenize(file_path, PAT, SPECIAL_TOKENS)
-            return bpe(vocab_size, special_tokens, pre_tokenized)
+            return bpe(vocab_size, special_tokens, pre_tokenized, progress_callback=progress_callback)
 
     except FileNotFoundError:
         print(f"file didn't exist: {file_path}")

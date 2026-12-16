@@ -2,17 +2,24 @@
 file_path = "data/TinyStoriesV2-GPT4-train.txt"
 vocab_size = 10000
 save_model_path = "output/tokenizer/tinystories"
+use_swanlab = true
+swanlab_project = "cs336_assignment1"
+swanlab_experiment_name = "tinystories-tokenizer"
+swanlab_mode = "cloud"
 
 [preprocess]
 tokenizer_path = "output/tokenizer/tinystories"
 vocab_size = 10000
 dataset_path = "data/TinyStoriesV2-GPT4-train.txt"
 save_data_path = "output/dataset/tinystories_train.npy"
+validation_dataset_path = "data/TinyStoriesV2-GPT4-valid.txt"
+validation_save_data_path = "output/dataset/tinystories_valid.npy"
 
 [train]
 batch_size = 32
 max_iters = 5000
 out_path = "output/checkpoint/tinystories.pt"
+device = "cuda"
 checkpoint_interval = 1000
 print_loss_interval = 50
 eval_interval = 500
