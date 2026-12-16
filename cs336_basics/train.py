@@ -52,6 +52,8 @@ def train(config_path: str):
     model = transformer.Transformer_LM(
         m.vocab_size, m.context_length, m.d_model, m.num_layers, m.num_heads,
         m.d_ff, m.rope_theta, torch_device, torch_dtype,
+        use_rmsnorm=m.use_rmsnorm, pre_norm=m.pre_norm,
+        use_rope=m.use_rope, use_swiglu=m.use_swiglu,
     )
     model = model.to(device=torch_device, dtype=torch_dtype)
     betas = (o.beta1, o.beta2,)

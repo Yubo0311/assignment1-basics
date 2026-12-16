@@ -1,16 +1,15 @@
 from math import ceil
 from typing import Optional
-import einx
+import torch
 from torch import Tensor, nn
 from .linear import Linear
-import torch
-class SiLU(nn.Module):
-    def __init__(self):
-        super().__init__()
 
-    def forward(self, x: Tensor)->Tensor:
-        return x*torch.sigmoid(x)
+def silu(x: Tensor) -> Tensor:
+    return x * torch.sigmoid(x)
 
+# TODO(ablation swiglu vs silu): 实现一个普通 SiLU FFN（两层 Linear：
+#   d_model -> d_ff -> d_model，中间用 SiLU 激活；注意参数命名要能让 load_state_dict 对齐），
+#   供 Transformer_block 在 use_swiglu=False 时使用。
 class GLU(nn.Module):
     def __init__(self, d_model:int, d_ff:int, device:Optional[torch.device] = None, dtype: Optional[torch.dtype] = None):
         super().__init__()
@@ -19,7 +18,7 @@ class GLU(nn.Module):
         self.linear2 = Linear(d_model, d_ff, device, dtype)
 
     def forward(self, x:Tensor)->Tensor:
-        return einx.multiply("... a, ... a -> ... a", torch.sigmoid(self.linear1.forward(x)), self.linear2.forward(x))
+        return torch.sigmoid(self.linear1(x)) * self.linear2(x)
 
 class SwiGLU(nn.Module):
     def __init__(self,
@@ -33,13 +32,21 @@ class SwiGLU(nn.Module):
         self.w1 = Linear(d_model, self.d_ff, device, dtype)
         self.w2 = Linear(self.d_ff, d_model, device, dtype)
         self.w3 = Linear(d_model, self.d_ff, device, dtype)
-        self.silu = SiLU()
 
     def forward(self, x:Tensor)-> Tensor:
-        return self.w2.forward(
-            einx.multiply(
-                "... a, ... a -> ... a",
-                self.silu.forward(self.w1.forward(x)),
-                self.w3.forward(x)
-            )
-        )
+        return self.w2(silu(self.w1(x)) * self.w3(x))
+
+class SiLUFFN(nn.Module):
+    def __init__(self,
+                 d_model:int,
+                 d_ff:int,
+                 device: Optional[torch.device] = None,
+                 dtype: Optional[torch.dtype] = None):
+        super().__init__()
+        self.d_model = d_model
+        self.d_ff = d_ff
+        self.w1 = Linear(d_model, d_ff, device, dtype)
+        self.w2 = Linear(d_ff, d_model, device, dtype)
+
+    def forward(self, x:Tensor)-> Tensor:
+        return self.w2(silu(self.w1(x)))

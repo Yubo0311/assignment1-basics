@@ -44,6 +44,11 @@ class TransformerLMConfig:
     rope_theta: int = 10000
     num_layers: int = 4
     num_heads: int = 16
+    # ablation switches: defaults reproduce the normal architecture
+    use_rmsnorm: bool = True   # False -> remove RMSNorm
+    pre_norm: bool = True      # False -> post-norm Transformer block
+    use_rope: bool = True      # False -> NoPE
+    use_swiglu: bool = True    # False -> plain SiLU FFN instead of SwiGLU
 
 
 @dataclass
@@ -128,6 +133,28 @@ def _from_dict(cls: Type[T], data: dict[str, Any]) -> T:
     return cls(**kwargs)
 
 
+def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    result = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = _deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+def _load_toml(path: str | Path) -> dict[str, Any]:
+    """Load a TOML file, resolving an optional top-level ``extends`` base file first."""
+    path = Path(path)
+    with open(path, "rb") as f:
+        data = tomllib.load(f)
+    extends = data.pop("extends", None)
+    if extends:
+        base_path = (path.parent / extends).resolve()
+        data = _deep_merge(_load_toml(base_path), data)
+    return data
+
+
 def load_config(path: str | Path, cls: Type[T], section: str | None = None) -> T:
     """Load a TOML file into a dataclass.
 
@@ -137,8 +164,7 @@ def load_config(path: str | Path, cls: Type[T], section: str | None = None) -> T
         section: Optional top-level table name to load (e.g. ``"train"``). If
             ``None``, the whole file is treated as the dataclass's fields.
     """
-    with open(path, "rb") as f:
-        data = tomllib.load(f)
+    data = _load_toml(path)
     if section is not None:
         data = data[section]
     return _from_dict(cls, data)

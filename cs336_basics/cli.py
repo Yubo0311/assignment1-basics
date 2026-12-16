@@ -59,6 +59,8 @@ def decode(
     model = Transformer_LM(
         m.vocab_size, m.context_length, m.d_model, m.num_layers, m.num_heads,
         m.d_ff, m.rope_theta, device,
+        use_rmsnorm=m.use_rmsnorm, pre_norm=m.pre_norm,
+        use_rope=m.use_rope, use_swiglu=m.use_swiglu,
     )
     checkpoint = torch.load(decode_cfg.checkpoint_path, map_location=device, weights_only=False)
     model.load_state_dict(checkpoint["model"])
