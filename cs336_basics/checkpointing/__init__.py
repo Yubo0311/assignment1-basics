@@ -1,1 +1,1 @@
-from .checkpoint import load_checkpoint, save_checkpoint
+from .checkpoint import load_checkpoint, save_checkpoint, validate_checkpoint_config, CheckpointConfigMismatch

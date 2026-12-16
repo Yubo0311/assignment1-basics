@@ -23,6 +23,20 @@ class Transformer_LM(nn.Module):
             use_swiglu: bool = True,
     ):
         super().__init__()
+        # checkpoint 配置校验用：只记录结构超参（不含 device/dtype）
+        self.model_config = {
+            "vocab_size": vocab_size,
+            "context_length": context_length,
+            "d_model": d_model,
+            "num_layers": num_layers,
+            "num_heads": num_heads,
+            "d_ff": d_ff,
+            "rope_theta": rope_theta,
+            "use_rmsnorm": use_rmsnorm,
+            "pre_norm": pre_norm,
+            "use_rope": use_rope,
+            "use_swiglu": use_swiglu,
+        }
         self.context_length = context_length
         self.token_embeddings = Embedding(vocab_size, d_model, device, dtype)
         self.layers = nn.ModuleList([

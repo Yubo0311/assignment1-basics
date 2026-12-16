@@ -12,6 +12,7 @@ import fire
 import torch
 
 from cs336_basics.config import DecodeConfig, TrainConfig, load_config
+from cs336_basics.checkpointing import validate_checkpoint_config
 from cs336_basics.decode import decode as _decode
 from cs336_basics.pipeline import load_tokenizer
 from cs336_basics.pipeline import preprocess as _preprocess
@@ -63,6 +64,7 @@ def decode(
         use_rope=m.use_rope, use_swiglu=m.use_swiglu,
     )
     checkpoint = torch.load(decode_cfg.checkpoint_path, map_location=device, weights_only=False)
+    validate_checkpoint_config(checkpoint, model)
     model.load_state_dict(checkpoint["model"])
     model = model.to(device)
     model.eval()
