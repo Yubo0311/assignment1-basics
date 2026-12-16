@@ -1,7 +1,7 @@
 import torch
 import cs336_basics
 import einx
-from cs336_basics.typing import DeviceString
+from cs336_basics.type_aliases import DeviceString
 from typing import Optional
 from cs336_basics.transformer import Transformer_LM
 from .func import softmax
