@@ -1,10 +1,24 @@
+from dataclasses import asdict
 from functools import partial
 import numpy as np
 import torch
+import wandb
 from pathlib import Path
 from tqdm import trange
 from cs336_basics import optim, transformer, data_loader, loss, checkpointing
 from cs336_basics.config import load_config, TrainConfig
+
+
+@torch.no_grad()
+def evaluate(model, dataset, batch_size: int, context_length: int, device, eval_batches: int) -> float:
+    """Average cross-entropy loss over a few randomly sampled batches from `dataset`."""
+    model.eval()
+    losses = []
+    for _ in range(eval_batches):
+        x, y = data_loader.get_batch(dataset, batch_size, context_length, device)
+        losses.append(loss.cross_entropy(model.forward(x), y).item())
+    model.train()
+    return sum(losses) / len(losses)
 
 
 def train(config_path: str):
@@ -51,8 +65,23 @@ def train(config_path: str):
     # prepare output directory for checkpoints
     Path(cfg.out_path).parent.mkdir(parents=True, exist_ok=True)
 
-    # start to train!
+    # optionally init wandb
+    if cfg.use_wandb:
+        wandb.init(
+            project=cfg.wandb_project,
+            name=cfg.wandb_run_name or None,
+            config=asdict(cfg),
+        )
+
+    # load training and (optional) validation datasets
     dataset = np.load(cfg.dataset.training_set_path, mmap_mode="r")
+    val_dataset = (
+        np.load(cfg.dataset.validation_set_path, mmap_mode="r")
+        if cfg.dataset.validation_set_path
+        else None
+    )
+
+    # start to train!
     with trange(cfg.max_iters) as pbar:
         for step in pbar:
             optimizer.zero_grad()
@@ -64,10 +93,23 @@ def train(config_path: str):
             for group in optimizer.param_groups:
                 group["alpha"] = current_lr
             optimizer.step()
+
             # print loss
             if (step + 1) % cfg.print_loss_interval == 0:
                 pbar.set_postfix(loss=f"{loss_val.item():.4f}", lr=f"{current_lr:.2e}")
+                if cfg.use_wandb:
+                    wandb.log({"train/loss": loss_val.item(), "lr": current_lr}, step=step + 1)
+
+            # validation loss
+            if val_dataset is not None and (step + 1) % cfg.eval_interval == 0:
+                val_loss = evaluate(model, val_dataset, cfg.batch_size, m.context_length, torch_device, cfg.eval_batches)
+                pbar.set_postfix(loss=f"{loss_val.item():.4f}", val_loss=f"{val_loss:.4f}", lr=f"{current_lr:.2e}")
+                if cfg.use_wandb:
+                    wandb.log({"val/loss": val_loss}, step=step + 1)
 
             # checkpointing
             if (step + 1) % cfg.checkpoint_interval == 0:
                 checkpointing.save_checkpoint(model, optimizer, step + 1, cfg.out_path)
+
+    if cfg.use_wandb:
+        wandb.finish()

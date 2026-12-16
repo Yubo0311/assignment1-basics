@@ -15,6 +15,11 @@ max_iters = 5000
 out_path = "output/checkpoint/tinystories.pt"
 checkpoint_interval = 1000
 print_loss_interval = 50
+eval_interval = 500
+eval_batches = 20
+use_wandb = true
+wandb_project = "cs336_assignment1"
+wandb_run_name = "tinystories"
 
 [train.model]
 vocab_size = 10000

@@ -15,6 +15,9 @@ max_iters = 10
 out_path = "output/checkpoint/dry.pt"
 checkpoint_interval = 5
 print_loss_interval = 2
+eval_interval = 5
+eval_batches = 2
+use_wandb = false
 device = "cpu"
 dtype = "fp32"
 
@@ -48,4 +51,4 @@ random_seed = 42
 
 [train.dataset]
 training_set_path = "output/dataset/dry.npy"
-validation_set_path = ""
+validation_set_path = "output/dataset/dry.npy"

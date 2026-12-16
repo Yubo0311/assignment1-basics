@@ -71,6 +71,11 @@ class TrainConfig:
     out_path: str = "output/checkpoint"
     checkpoint_interval: int = 1000
     print_loss_interval: int = 50
+    eval_interval: int = 500
+    eval_batches: int = 20
+    use_wandb: bool = False
+    wandb_project: str = "cs336_assignment1"
+    wandb_run_name: str = ""
     device: str | None = None
     dtype: str | None = None
     seed: RandomSeedConfig = field(default_factory=RandomSeedConfig)
