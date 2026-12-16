@@ -56,3 +56,10 @@ random_seed = 42
 [train.dataset]
 training_set_path = "output/dataset/dry.npy"
 validation_set_path = "output/dataset/dry.npy"
+
+[decode]
+checkpoint_path = "output/checkpoint/dry.pt"
+tokenizer_path = "output/tokenizer/dry"
+max_tokens = 8
+temperature = 0.8
+threshold_p = 0.9

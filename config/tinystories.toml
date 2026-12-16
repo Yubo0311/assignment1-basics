@@ -65,3 +65,10 @@ random_seed = 0
 [train.dataset]
 training_set_path = "output/dataset/tinystories_train.npy"
 validation_set_path = "output/dataset/tinystories_valid.npy"
+
+[decode]
+checkpoint_path = "output/checkpoint/tinystories.pt"
+tokenizer_path = "output/tokenizer/tinystories"
+max_tokens = 100
+temperature = 1.0
+threshold_p = 0.9

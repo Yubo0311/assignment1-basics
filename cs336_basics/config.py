@@ -98,6 +98,15 @@ class TrainConfig:
     dataset: DatasetConfig = field(default_factory=DatasetConfig)
 
 
+@dataclass
+class DecodeConfig:
+    checkpoint_path: str = "output/checkpoint/tinystories.pt"
+    tokenizer_path: str = "output/tokenizer/tinystories"
+    max_tokens: int = 100
+    temperature: float = 1.0
+    threshold_p: float = 0.9
+
+
 T = TypeVar("T")
 
 
