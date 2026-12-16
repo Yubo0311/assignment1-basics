@@ -1,0 +1,10 @@
+# learning rate sweep: max lr = 3e-3
+extends = "../tinystories.toml"
+
+[train]
+out_path = "output/checkpoint/lr_3e-3.pt"
+swanlab_experiment_name = "lr-3e-3"
+
+[train.scheduler]
+max_learning_rate = 3e-3
+min_learning_rate = 3e-4

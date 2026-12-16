@@ -1,0 +1,8 @@
+# batch size sweep: batch_size = 16
+# NOTE: 不同 batch size 的最优 lr 不同，如需覆盖可在 [train.scheduler] 里加 max_learning_rate / min_learning_rate
+extends = "../tinystories.toml"
+
+[train]
+batch_size = 16
+out_path = "output/checkpoint/bs_16.pt"
+swanlab_experiment_name = "bs-16"

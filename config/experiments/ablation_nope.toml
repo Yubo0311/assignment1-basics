@@ -1,0 +1,9 @@
+# no_pos_emb: NoPE instead of RoPE (model-side TODO in transformer_block.py)
+extends = "../tinystories.toml"
+
+[train]
+out_path = "output/checkpoint/ablation_nope.pt"
+swanlab_experiment_name = "ablation-nope"
+
+[train.model]
+use_rope = false

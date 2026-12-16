@@ -1,0 +1,9 @@
+# pre_norm_ablation: post-norm Transformer block (model-side TODO in transformer_block.py)
+extends = "../tinystories.toml"
+
+[train]
+out_path = "output/checkpoint/ablation_post_norm.pt"
+swanlab_experiment_name = "ablation-post-norm"
+
+[train.model]
+pre_norm = false

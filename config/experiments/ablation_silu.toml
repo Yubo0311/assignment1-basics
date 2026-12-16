@@ -1,0 +1,9 @@
+# swiglu_ablation: plain SiLU FFN instead of SwiGLU (model-side TODO in ffn.py / transformer_block.py)
+extends = "../tinystories.toml"
+
+[train]
+out_path = "output/checkpoint/ablation_silu.pt"
+swanlab_experiment_name = "ablation-silu"
+
+[train.model]
+use_swiglu = false
