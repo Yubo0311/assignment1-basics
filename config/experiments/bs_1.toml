@@ -1,0 +1,13 @@
+# batch size sweep: batch_size = 1
+# 所有 bs 点对齐到相同的 token 预算 40.96M：iters = 40,960,000 / (bs · 256)
+# 注意 bs=1 需要 160,000 步，单步固定开销会主导时间（预计数小时，建议最后跑或降级成短跑）
+extends = "../tinystories.toml"
+
+[train]
+batch_size = 1
+max_iters = 160000
+out_path = "output/checkpoint/bs_1.pt"
+swanlab_experiment_name = "bs-1"
+
+[train.scheduler]
+cosine_cycle_iters = 160000

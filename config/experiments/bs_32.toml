@@ -1,8 +1,13 @@
-# batch size sweep: batch_size = 32
+# batch size sweep: batch_size = 32（等价于基线 tinystories.toml）
+# 所有 bs 点对齐到相同的 token 预算 40.96M：iters = 40,960,000 / (bs · 256)
 # NOTE: 不同 batch size 的最优 lr 不同，如需覆盖可在 [train.scheduler] 里加 max_learning_rate / min_learning_rate
 extends = "../tinystories.toml"
 
 [train]
 batch_size = 32
+max_iters = 5000
 out_path = "output/checkpoint/bs_32.pt"
 swanlab_experiment_name = "bs-32"
+
+[train.scheduler]
+cosine_cycle_iters = 5000

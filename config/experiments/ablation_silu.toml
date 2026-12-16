@@ -1,4 +1,7 @@
-# swiglu_ablation: plain SiLU FFN instead of SwiGLU (model-side TODO in ffn.py / transformer_block.py)
+# swiglu_ablation: plain SiLU FFN instead of SwiGLU
+# 参数量对齐：SwiGLU 每层 3·d·d_ff = 3·512·1344 = 2.064M
+#           普通 SiLU FFN 每层 2·d·d_ff' → d_ff' = 1.5·1344 = 2016，取 64 的倍数 2048
+#           （2·512·2048 = 2.097M，差 1.6%）
 extends = "../tinystories.toml"
 
 [train]
@@ -7,3 +10,4 @@ swanlab_experiment_name = "ablation-silu"
 
 [train.model]
 use_swiglu = false
+d_ff = 2048

@@ -53,7 +53,8 @@ weight_decay = 0.1
 max_learning_rate = 3e-4
 min_learning_rate = 3e-5
 warmup_iters = 100
-cosine_cycle_iters = 10000
+# 课程 tip：学习率衰减要在最后一步正好到 min lr，所以 cosine 周期 = max_iters
+cosine_cycle_iters = 5000
 
 [train.grad_clip]
 max_l2_norm = 1.0
