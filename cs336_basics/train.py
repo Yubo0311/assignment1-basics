@@ -1,5 +1,6 @@
 from dataclasses import asdict
 from functools import partial
+import time
 import numpy as np
 import torch
 import swanlab
@@ -84,23 +85,56 @@ def train(config_path: str):
     )
 
     # start to train!
+    tokens_per_step = cfg.batch_size * m.context_length
+    interval_loss = 0.0
+    interval_steps = 0
+    interval_time = 0.0
     with trange(cfg.max_iters) as pbar:
         for step in pbar:
+            step_start = time.perf_counter()
             optimizer.zero_grad()
             input, target = data_loader.get_batch(dataset, cfg.batch_size, m.context_length, torch_device)
             loss_val = loss.cross_entropy(model.forward(input), target)
             loss_val.backward()
+            grad_norm = torch.sqrt(
+                sum(p.grad.pow(2).sum() for p in model.parameters() if p.grad is not None)
+            ).item()
             optim.gradient_clipping(model.parameters(), cfg.grad_clip.max_l2_norm)
             current_lr = lr_scheduler(step)
             for group in optimizer.param_groups:
                 group["alpha"] = current_lr
             optimizer.step()
+            step_time = time.perf_counter() - step_start
+
+            interval_loss += loss_val.item()
+            interval_steps += 1
+            interval_time += step_time
 
             # print loss
             if (step + 1) % cfg.print_loss_interval == 0:
-                pbar.set_postfix(loss=f"{loss_val.item():.4f}", lr=f"{current_lr:.2e}")
+                avg_loss = interval_loss / interval_steps
+                tokens_per_sec = tokens_per_step * interval_steps / interval_time
+                tokens_seen = (step + 1) * tokens_per_step
+                pbar.set_postfix(
+                    loss=f"{avg_loss:.4f}",
+                    grad_norm=f"{grad_norm:.2f}",
+                    tok_s=f"{tokens_per_sec:.0f}",
+                    lr=f"{current_lr:.2e}",
+                )
                 if cfg.use_swanlab:
-                    swanlab.log({"train/loss": loss_val.item(), "lr": current_lr}, step=step + 1)
+                    swanlab.log(
+                        {
+                            "train/loss": avg_loss,
+                            "lr": current_lr,
+                            "grad_norm": grad_norm,
+                            "tokens/sec": tokens_per_sec,
+                            "tokens_seen": tokens_seen,
+                        },
+                        step=step + 1,
+                    )
+                interval_loss = 0.0
+                interval_steps = 0
+                interval_time = 0.0
 
             # validation loss
             if val_dataset is not None and (step + 1) % cfg.eval_interval == 0:
