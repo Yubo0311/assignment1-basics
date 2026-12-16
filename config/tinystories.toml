@@ -23,6 +23,7 @@ swanlab_mode = "cloud"
 batch_size = 32
 max_iters = 5000
 out_path = "output/checkpoint/tinystories.pt"
+resume_from = ""
 device = "cuda"
 checkpoint_interval = 1000
 print_loss_interval = 50

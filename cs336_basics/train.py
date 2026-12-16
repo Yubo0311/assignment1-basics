@@ -84,12 +84,17 @@ def train(config_path: str):
         else None
     )
 
+    # optionally resume from a checkpoint
+    start_step = 0
+    if cfg.resume_from:
+        start_step = checkpointing.load_checkpoint(cfg.resume_from, model, optimizer)
+
     # start to train!
     tokens_per_step = cfg.batch_size * m.context_length
     interval_loss = 0.0
     interval_steps = 0
     interval_time = 0.0
-    with trange(cfg.max_iters) as pbar:
+    with trange(start_step, cfg.max_iters) as pbar:
         for step in pbar:
             step_start = time.perf_counter()
             optimizer.zero_grad()

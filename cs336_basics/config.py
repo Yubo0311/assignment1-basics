@@ -79,6 +79,7 @@ class TrainConfig:
     batch_size: int = 128
     max_iters: int = 10000
     out_path: str = "output/checkpoint"
+    resume_from: str = ""
     checkpoint_interval: int = 1000
     print_loss_interval: int = 50
     eval_interval: int = 500

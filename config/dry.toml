@@ -13,6 +13,7 @@ save_data_path = "output/dataset/dry.npy"
 batch_size = 2
 max_iters = 10
 out_path = "output/checkpoint/dry.pt"
+resume_from = ""
 checkpoint_interval = 5
 print_loss_interval = 2
 eval_interval = 5
