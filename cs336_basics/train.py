@@ -52,6 +52,7 @@ def train(config_path: str):
         m.vocab_size, m.context_length, m.d_model, m.num_layers, m.num_heads,
         m.d_ff, m.rope_theta, torch_device, torch_dtype,
     )
+    model = model.to(device=torch_device, dtype=torch_dtype)
     betas = (o.beta1, o.beta2,)
     optimizer = optim.AdamW(model.parameters(), s.max_learning_rate, betas, o.eps, o.weight_decay)
     lr_scheduler = partial(
