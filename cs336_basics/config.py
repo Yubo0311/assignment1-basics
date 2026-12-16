@@ -24,6 +24,10 @@ class PreprocessConfig:
     save_data_path: str = "output/dataset/v1"
     validation_dataset_path: str = ""
     validation_save_data_path: str = ""
+    use_swanlab: bool = False
+    swanlab_project: str = "cs336_assignment1"
+    swanlab_experiment_name: str = ""
+    swanlab_mode: str = "cloud"
 
 
 @dataclass

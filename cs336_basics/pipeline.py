@@ -65,14 +65,26 @@ def train_tokenizer(config_path: str) -> None:
         swanlab.finish()
 
 
-def _encode_and_save(tokenizer: Tokenizer, dataset_path: str, save_path: str | Path) -> None:
-    """Encode a text file line by line into a uint16 .npy array."""
+def _encode_and_save(
+    tokenizer: Tokenizer,
+    dataset_path: str,
+    save_path: str | Path,
+    progress_callback=None,
+    log_every: int = 10000,
+) -> None:
+    """Encode a text file line by line into a uint16 .npy array.
+
+    If progress_callback is given, it is called every `log_every` lines with
+    (lines_done, tokens_done).
+    """
     save_path = Path(save_path)
     save_path.parent.mkdir(parents=True, exist_ok=True)
     token_ids = array("H")
     with open(dataset_path, "r", encoding="utf-8") as f:
-        for line in f:
+        for line_no, line in enumerate(f, 1):
             token_ids.extend(tokenizer.encode(line))
+            if progress_callback is not None and line_no % log_every == 0:
+                progress_callback(line_no, len(token_ids))
     arr = np.frombuffer(token_ids, dtype=np.uint16)
     np.save(save_path, arr)
     logger.info("saved %d tokens to %s", len(arr), save_path)
@@ -81,6 +93,30 @@ def _encode_and_save(tokenizer: Tokenizer, dataset_path: str, save_path: str | P
 def preprocess(config_path: str) -> None:
     cfg = load_config(config_path, PreprocessConfig, section="preprocess")
     tokenizer = load_tokenizer(cfg.tokenizer_path)
-    _encode_and_save(tokenizer, cfg.dataset_path, cfg.save_data_path)
+
+    if cfg.use_swanlab:
+        swanlab.init(
+            project=cfg.swanlab_project,
+            experiment_name=cfg.swanlab_experiment_name or None,
+            config=asdict(cfg),
+            mode=cfg.swanlab_mode,
+        )
+
+    def run(dataset_path: str, save_path: str) -> None:
+        stem = Path(save_path).stem
+        progress_callback = None
+        if cfg.use_swanlab:
+            metric = f"preprocess/{stem}_tokens"
+
+            def progress_callback(lines_done: int, tokens_done: int) -> None:
+                logger.info("preprocess %s: %d lines, %d tokens", stem, lines_done, tokens_done)
+                swanlab.log({metric: tokens_done}, step=lines_done)
+
+        _encode_and_save(tokenizer, dataset_path, save_path, progress_callback=progress_callback)
+
+    run(cfg.dataset_path, cfg.save_data_path)
     if cfg.validation_dataset_path:
-        _encode_and_save(tokenizer, cfg.validation_dataset_path, cfg.validation_save_data_path)
+        run(cfg.validation_dataset_path, cfg.validation_save_data_path)
+
+    if cfg.use_swanlab:
+        swanlab.finish()

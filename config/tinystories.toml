@@ -14,6 +14,10 @@ dataset_path = "data/TinyStoriesV2-GPT4-train.txt"
 save_data_path = "output/dataset/tinystories_train.npy"
 validation_dataset_path = "data/TinyStoriesV2-GPT4-valid.txt"
 validation_save_data_path = "output/dataset/tinystories_valid.npy"
+use_swanlab = true
+swanlab_project = "cs336_assignment1"
+swanlab_experiment_name = "tinystories-preprocess"
+swanlab_mode = "cloud"
 
 [train]
 batch_size = 32
