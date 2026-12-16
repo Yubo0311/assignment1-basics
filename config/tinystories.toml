@@ -17,9 +17,10 @@ checkpoint_interval = 1000
 print_loss_interval = 50
 eval_interval = 500
 eval_batches = 20
-use_wandb = true
-wandb_project = "cs336_assignment1"
-wandb_run_name = "tinystories"
+use_swanlab = true
+swanlab_project = "cs336_assignment1"
+swanlab_experiment_name = "tinystories"
+swanlab_mode = "cloud"
 
 [train.model]
 vocab_size = 10000

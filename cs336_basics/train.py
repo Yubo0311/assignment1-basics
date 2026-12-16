@@ -2,7 +2,7 @@ from dataclasses import asdict
 from functools import partial
 import numpy as np
 import torch
-import wandb
+import swanlab
 from pathlib import Path
 from tqdm import trange
 from cs336_basics import optim, transformer, data_loader, loss, checkpointing
@@ -65,12 +65,13 @@ def train(config_path: str):
     # prepare output directory for checkpoints
     Path(cfg.out_path).parent.mkdir(parents=True, exist_ok=True)
 
-    # optionally init wandb
-    if cfg.use_wandb:
-        wandb.init(
-            project=cfg.wandb_project,
-            name=cfg.wandb_run_name or None,
+    # optionally init swanlab
+    if cfg.use_swanlab:
+        swanlab.init(
+            project=cfg.swanlab_project,
+            experiment_name=cfg.swanlab_experiment_name or None,
             config=asdict(cfg),
+            mode=cfg.swanlab_mode,
         )
 
     # load training and (optional) validation datasets
@@ -97,19 +98,19 @@ def train(config_path: str):
             # print loss
             if (step + 1) % cfg.print_loss_interval == 0:
                 pbar.set_postfix(loss=f"{loss_val.item():.4f}", lr=f"{current_lr:.2e}")
-                if cfg.use_wandb:
-                    wandb.log({"train/loss": loss_val.item(), "lr": current_lr}, step=step + 1)
+                if cfg.use_swanlab:
+                    swanlab.log({"train/loss": loss_val.item(), "lr": current_lr}, step=step + 1)
 
             # validation loss
             if val_dataset is not None and (step + 1) % cfg.eval_interval == 0:
                 val_loss = evaluate(model, val_dataset, cfg.batch_size, m.context_length, torch_device, cfg.eval_batches)
                 pbar.set_postfix(loss=f"{loss_val.item():.4f}", val_loss=f"{val_loss:.4f}", lr=f"{current_lr:.2e}")
-                if cfg.use_wandb:
-                    wandb.log({"val/loss": val_loss}, step=step + 1)
+                if cfg.use_swanlab:
+                    swanlab.log({"val/loss": val_loss}, step=step + 1)
 
             # checkpointing
             if (step + 1) % cfg.checkpoint_interval == 0:
                 checkpointing.save_checkpoint(model, optimizer, step + 1, cfg.out_path)
 
-    if cfg.use_wandb:
-        wandb.finish()
+    if cfg.use_swanlab:
+        swanlab.finish()

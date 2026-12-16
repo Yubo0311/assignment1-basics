@@ -1,5 +1,12 @@
 # dataset
 data/
+
+# run outputs
+output/
+wandb/
+swanlab/
+swanlog/
+logs/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

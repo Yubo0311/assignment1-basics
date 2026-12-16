@@ -17,7 +17,10 @@ checkpoint_interval = 5
 print_loss_interval = 2
 eval_interval = 5
 eval_batches = 2
-use_wandb = false
+use_swanlab = true
+swanlab_project = "cs336_assignment1"
+swanlab_experiment_name = "dry"
+swanlab_mode = "local"
 device = "cpu"
 dtype = "fp32"
 
