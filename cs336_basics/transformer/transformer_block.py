@@ -24,5 +24,5 @@ class Transformer_block(nn.Module):
         self.ffn = SwiGLU(d_model, d_ff, device, dtype)
     def forward(self, x:Float[Tensor, "... d_model"])->Float[Tensor, "... d_model"]:
         len_seq = x.shape[-2]
-        y = x+self.attn.forward(self.ln1.forward(x), torch.tensor(list(range(1, len_seq+1)))) #generate a default token_positions index tensor to run rope
+        y = x+self.attn.forward(self.ln1.forward(x), torch.tensor(list(range(len_seq)))) #generate a default token_positions index tensor to run rope
         return y + self.ffn.forward(self.ln2.forward(y))

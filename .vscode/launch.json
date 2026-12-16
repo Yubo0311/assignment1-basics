@@ -5,10 +5,53 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Dry run: full pipeline (tokenizer -> preprocess -> train)",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "program": "${workspaceFolder}/scripts/dry_run.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Dry run: train only",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "program": "${workspaceFolder}/scripts/dry_run.py",
+            "args": ["train"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Dry run: tokenizer only",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "program": "${workspaceFolder}/scripts/dry_run.py",
+            "args": ["tokenizer"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
+            "name": "Dry run: preprocess only",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "program": "${workspaceFolder}/scripts/dry_run.py",
+            "args": ["preprocess"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": false
+        },
+        {
             "name": "Python Debugger: Debug train tokenizer",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/cs336_basics/scripts/train_bpe.py",
+            "program": "${workspaceFolder}/scripts/train_bpe.py",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "args": ["tests/fixtures/corpus.en", "-c" ,"280"]
@@ -17,7 +60,7 @@
             "name": "Python Debugger: Debug train tokenizer (small piece)",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/cs336_basics/scripts/train_bpe.py",
+            "program": "${workspaceFolder}/scripts/train_bpe.py",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "args": ["data/small_piece.txt", "-c" ,"280"]
