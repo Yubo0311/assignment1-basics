@@ -17,21 +17,32 @@ class Transformer_LM(nn.Module):
             rope_theta: float,
             device:Optional[torch.device]=None,
             dtype:Optional[torch.dtype]=None,
+            use_rmsnorm: bool = True,
+            pre_norm: bool = True,
+            use_rope: bool = True,
+            use_swiglu: bool = True,
     ):
         super().__init__()
         self.context_length = context_length
         self.token_embeddings = Embedding(vocab_size, d_model, device, dtype)
-        self.layers = nn.ModuleList([Transformer_block(d_model, num_heads, d_ff, context_length, rope_theta, device, dtype) for i in range(num_layers)])
+        self.layers = nn.ModuleList([
+            Transformer_block(
+                d_model, num_heads, d_ff, context_length, rope_theta, device, dtype,
+                use_rmsnorm=use_rmsnorm, pre_norm=pre_norm, use_rope=use_rope, use_swiglu=use_swiglu,
+            )
+            for i in range(num_layers)
+        ])
         self.lm_head = Linear(d_model, vocab_size, device, dtype)
-        self.ln_final = RMSNorm(d_model, device=device, dtype=dtype)
+        # ablation: use_rmsnorm=False -> 去掉最后的 norm
+        self.ln_final = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else nn.Identity()
 
 
     def forward(self, x:Int[Tensor, " batch_size sequence_length"])->Float[Tensor, " batch_size sequence_length vocab_size"]:
-        x = self.token_embeddings.forward(x)
+        x = self.token_embeddings(x)
         for block in self.layers:
-            x = block.forward(x)
-        x = self.ln_final.forward(x)
-        x = self.lm_head.forward(x)
+            x = block(x)
+        x = self.ln_final(x)
+        x = self.lm_head(x)
         return x
 
         
