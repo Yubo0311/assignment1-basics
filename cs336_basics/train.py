@@ -87,7 +87,9 @@ def train(config_path: str):
     # optionally resume from a checkpoint
     start_step = 0
     if cfg.resume_from:
-        start_step = checkpointing.load_checkpoint(cfg.resume_from, model, optimizer)
+        start_step = checkpointing.load_checkpoint(
+            cfg.resume_from, model, optimizer, map_location=torch_device
+        )
 
     # start to train!
     tokens_per_step = cfg.batch_size * m.context_length
