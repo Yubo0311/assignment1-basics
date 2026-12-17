@@ -1,10 +1,14 @@
 # batch size sweep: batch_size = 128
 # 所有 bs 点对齐到相同的 token 预算 40.96M：iters = 40,960,000 / (bs · 256)
+# 12GB 显存放不下 fp32 的 bs=128 整批前向（CUDA OOM），用梯度累积：
+#   有效 batch = 128，micro-batch = 128 / 4 = 32 → 数学等价（等长 batch 的 mean loss 平均）
+#   （accum=2 → micro=64 在这个机器上还是会 OOM：cross_entropy 要一次拿 1.2GB logits 缓冲）
 # NOTE: 不同 batch size 的最优 lr 不同，如需覆盖可在 [train.scheduler] 里加 max_learning_rate / min_learning_rate
 extends = "../tinystories.toml"
 
 [train]
 batch_size = 128
+grad_accum_steps = 4
 max_iters = 1250
 out_path = "output/checkpoint/bs_128.pt"
 swanlab_experiment_name = "bs-128"

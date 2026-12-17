@@ -82,6 +82,9 @@ class DatasetConfig:
 @dataclass
 class TrainConfig:
     batch_size: int = 128
+    # gradient accumulation: micro-batch = batch_size // grad_accum_steps;
+    # batch_size stays the EFFECTIVE batch (tokens per optimizer step)
+    grad_accum_steps: int = 1
     max_iters: int = 10000
     out_path: str = "output/checkpoint"
     resume_from: str = ""

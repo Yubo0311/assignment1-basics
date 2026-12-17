@@ -94,6 +94,10 @@ def train(config_path: str):
         )
 
     # start to train!
+    accum = cfg.grad_accum_steps
+    if accum < 1 or cfg.batch_size % accum != 0:
+        raise ValueError(f"batch_size={cfg.batch_size} must be divisible by grad_accum_steps={accum}")
+    micro_bs = cfg.batch_size // accum
     tokens_per_step = cfg.batch_size * m.context_length
     interval_loss = 0.0
     interval_steps = 0
@@ -102,9 +106,13 @@ def train(config_path: str):
         for step in pbar:
             step_start = time.perf_counter()
             optimizer.zero_grad()
-            input, target = data_loader.get_batch(dataset, cfg.batch_size, m.context_length, torch_device)
-            loss_val = loss.cross_entropy(model.forward(input), target)
-            loss_val.backward()
+            micro_loss = 0.0
+            for _ in range(accum):
+                input, target = data_loader.get_batch(dataset, micro_bs, m.context_length, torch_device)
+                loss_val = loss.cross_entropy(model.forward(input), target)
+                (loss_val / accum).backward()
+                micro_loss += loss_val.item() / accum
+            loss_val = micro_loss
             grad_norm = torch.sqrt(
                 sum(p.grad.pow(2).sum() for p in model.parameters() if p.grad is not None)
             ).item()
@@ -115,7 +123,7 @@ def train(config_path: str):
             optimizer.step()
             step_time = time.perf_counter() - step_start
 
-            interval_loss += loss_val.item()
+            interval_loss += loss_val
             interval_steps += 1
             interval_time += step_time
 
@@ -147,8 +155,8 @@ def train(config_path: str):
 
             # validation loss
             if val_dataset is not None and (step + 1) % cfg.eval_interval == 0:
-                val_loss = evaluate(model, val_dataset, cfg.batch_size, m.context_length, torch_device, cfg.eval_batches)
-                pbar.set_postfix(loss=f"{loss_val.item():.4f}", val_loss=f"{val_loss:.4f}", lr=f"{current_lr:.2e}")
+                val_loss = evaluate(model, val_dataset, micro_bs, m.context_length, torch_device, cfg.eval_batches)
+                pbar.set_postfix(loss=f"{loss_val:.4f}", val_loss=f"{val_loss:.4f}", lr=f"{current_lr:.2e}")
                 if cfg.use_swanlab:
                     swanlab.log({"val/loss": val_loss}, step=step + 1)
 
